@@ -2,11 +2,12 @@
 
 import { FormEvent, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, CheckCircle2, FileText, ImageIcon, Lock, PlusCircle, Send, Sparkles } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, FileText, ImageIcon, Lock, PlusCircle, Send, Sparkles, Building2, Bookmark, Megaphone, UserRound } from 'lucide-react'
 import { SITE_CONFIG, type TaskKey } from '@/lib/site-config'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
 import { useEditableLocalAuthSession } from '@/editable/components/EditableLocalAuthForms'
 import { pagesContent } from '@/editable/content/pages.content'
+import { EditableReveal } from '@/editable/shell/EditableReveal'
 
 type DraftPost = {
   id: string
@@ -22,17 +23,27 @@ type DraftPost = {
 
 const STORE_KEY = 'slot4:created-posts'
 
-const taskIcon: Record<string, typeof FileText> = {
-  article: FileText,
-  listing: Sparkles,
-  classified: PlusCircle,
-  image: ImageIcon,
-  profile: Sparkles,
-  pdf: FileText,
-  sbm: ArrowRight,
+const displayLabel: Record<string, string> = {
+  listing: 'The Directory',
+  pdf: 'Reference Library',
+  article: 'Field notes',
+  image: 'Visual index',
+  sbm: 'Saved shelves',
+  classified: 'Notice board',
+  profile: 'People index',
 }
 
-const fieldClass = 'rounded-2xl border border-[var(--editable-border)] bg-white px-4 py-3 text-sm font-bold text-[var(--editable-page-text,#2f1d16)] outline-none transition placeholder:text-current/35 focus:border-current'
+const taskIcon: Record<string, typeof FileText> = {
+  article: FileText,
+  listing: Building2,
+  classified: Megaphone,
+  image: ImageIcon,
+  profile: UserRound,
+  pdf: FileText,
+  sbm: Bookmark,
+}
+
+const fieldClass = 'rounded-[8px] border border-[var(--editable-border)] bg-[var(--slot4-page-bg)] px-4 py-3.5 text-[14px] text-white outline-none transition placeholder:text-[var(--slot4-soft-muted-text)] focus:border-[var(--slot4-accent)]'
 
 const saveDraft = (draft: DraftPost) => {
   try {
@@ -73,29 +84,36 @@ export default function CreatePage() {
     }
     saveDraft(draft)
     setCreated(draft)
-    setTitle('')
-    setCategory('')
-    setSummary('')
-    setUrl('')
-    setImage('')
-    setBody('')
+    setTitle(''); setCategory(''); setSummary(''); setUrl(''); setImage(''); setBody('')
   }
 
   if (!session) {
     return (
       <EditableSiteShell>
-        <main className="min-h-screen bg-[var(--editable-page-bg,#fff7ee)] px-4 py-16 text-[var(--editable-page-text,#2f1d16)] sm:px-6 lg:px-8">
-          <section className="mx-auto grid max-w-5xl gap-8 rounded-[2.8rem] border border-[var(--editable-border)] bg-white/75 p-7 shadow-[0_30px_90px_rgba(15,23,42,0.08)] md:grid-cols-[0.9fr_1.1fr] md:p-10">
-            <div className="flex h-full min-h-72 items-center justify-center rounded-[2rem] bg-[var(--editable-page-text,#2f1d16)] text-[var(--editable-page-bg,#fff7ee)]">
-              <Lock className="h-20 w-20 opacity-80" />
+        <main className="relative overflow-hidden bg-[var(--slot4-page-bg)] text-[var(--slot4-page-text)]">
+          <div className="pointer-events-none absolute -top-40 right-[-15%] h-[520px] w-[520px] rounded-full bg-[var(--slot4-accent)] opacity-[0.10] blur-[160px]" />
+          <section className="relative mx-auto grid w-full max-w-[var(--editable-container)] gap-14 px-6 py-24 sm:px-8 md:grid-cols-[0.9fr_1.1fr] lg:px-[50px] lg:py-[130px]">
+            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[15px] border border-[var(--editable-border)] bg-[var(--slot4-panel-bg)] p-10">
+              <Lock className="h-16 w-16 text-[var(--slot4-accent)]" />
+              <p className="editable-mono mt-6 text-[11px] uppercase tracking-[0.28em] text-[var(--slot4-muted-text)]">Contributor access required</p>
             </div>
             <div className="self-center">
-              <p className="text-xs font-black uppercase tracking-[0.28em] opacity-55">{pagesContent.create.locked.badge}</p>
-              <h1 className="mt-5 text-5xl font-black leading-[0.92] tracking-[-0.08em] sm:text-7xl">{pagesContent.create.locked.title}</h1>
-              <p className="mt-6 max-w-xl text-base font-semibold leading-8 opacity-70">{pagesContent.create.locked.description}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/login" className="inline-flex items-center gap-2 rounded-full bg-[var(--editable-page-text,#2f1d16)] px-6 py-3 text-sm font-black text-[var(--editable-page-bg,#fff7ee)]">Login <ArrowRight className="h-4 w-4" /></Link>
-                <Link href="/signup" className="inline-flex items-center gap-2 rounded-full border border-[var(--editable-border)] bg-white px-6 py-3 text-sm font-black">Sign up</Link>
+              <span className="editable-mono text-[11px] uppercase tracking-[0.28em] text-[var(--slot4-accent)]">
+                — {pagesContent.create.locked.badge}
+              </span>
+              <h1 className="editable-display mt-8 text-[13vw] leading-[0.9] sm:text-[8vw] lg:text-[64px]">
+                {pagesContent.create.locked.title}
+              </h1>
+              <p className="mt-8 max-w-xl text-[17px] leading-[1.7] text-[var(--slot4-muted-text)]">
+                {pagesContent.create.locked.description}
+              </p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Link href="/login" className="inline-flex items-center gap-2 rounded-full bg-[var(--slot4-accent)] px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--slot4-on-accent)] transition hover:bg-white">
+                  Sign in <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link href="/signup" className="inline-flex items-center gap-2 rounded-full border border-[var(--editable-border-strong)] px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.16em] text-white transition hover:border-[var(--slot4-accent)] hover:text-[var(--slot4-accent)]">
+                  Get started
+                </Link>
               </div>
             </div>
           </section>
@@ -106,56 +124,93 @@ export default function CreatePage() {
 
   return (
     <EditableSiteShell>
-      <main className="min-h-screen bg-[var(--editable-page-bg,#fff7ee)] text-[var(--editable-page-text,#2f1d16)]">
-        <section className="mx-auto max-w-[var(--editable-container)] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-          <div className="grid gap-8 rounded-[2.8rem] border border-[var(--editable-border)] bg-white/75 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur lg:grid-cols-[0.85fr_1.15fr] lg:p-10">
+      <main className="bg-[var(--slot4-page-bg)] text-[var(--slot4-page-text)]">
+        {/* Hero */}
+        <section className="border-b border-[var(--editable-border)]">
+          <div className="mx-auto w-full max-w-[var(--editable-container)] px-6 pt-20 pb-16 sm:px-8 sm:pt-24 lg:px-[50px] lg:pt-[100px] lg:pb-20">
+            <EditableReveal index={0}>
+              <span className="editable-mono text-[11px] uppercase tracking-[0.28em] text-[var(--slot4-accent)]">
+                — {pagesContent.create.hero.badge}
+              </span>
+              <h1 className="editable-display mt-8 max-w-3xl text-[13vw] leading-[0.9] sm:text-[9vw] lg:text-[7vw] xl:text-[96px]">
+                {pagesContent.create.hero.title}
+              </h1>
+              <p className="mt-10 max-w-2xl text-[17px] leading-[1.7] text-[var(--slot4-muted-text)]">
+                {pagesContent.create.hero.description}
+              </p>
+            </EditableReveal>
+          </div>
+        </section>
+
+        {/* Workspace */}
+        <section className="mx-auto w-full max-w-[var(--editable-container)] px-6 py-20 sm:px-8 sm:py-24 lg:px-[50px] lg:py-[100px]">
+          <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
             <aside>
-              <p className="text-xs font-black uppercase tracking-[0.28em] opacity-55">{pagesContent.create.hero.badge}</p>
-              <h1 className="mt-5 text-5xl font-black leading-[0.92] tracking-[-0.08em] sm:text-7xl">{pagesContent.create.hero.title}</h1>
-              <p className="mt-6 max-w-xl text-base font-semibold leading-8 opacity-70">{pagesContent.create.hero.description}</p>
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <span className="editable-mono text-[11px] uppercase tracking-[0.28em] text-[var(--slot4-accent)]">— Pick a shelf</span>
+              <div className="mt-8 grid gap-3">
                 {enabledTasks.map((item) => {
                   const Icon = taskIcon[item.key] || FileText
                   const active = item.key === task
                   return (
-                    <button key={item.key} type="button" onClick={() => setTask(item.key)} className={`rounded-2xl border p-4 text-left transition ${active ? 'border-current bg-[var(--editable-page-text,#2f1d16)] text-[var(--editable-page-bg,#fff7ee)]' : 'border-[var(--editable-border)] bg-white hover:-translate-y-0.5'}`}>
-                      <Icon className="h-5 w-5" />
-                      <span className="mt-3 block text-sm font-black">{item.label}</span>
-                      <span className="mt-1 block text-xs font-semibold opacity-65">{item.description}</span>
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTask(item.key)}
+                      className={`group flex items-center gap-4 rounded-[10px] border p-5 text-left transition ${active ? 'border-[var(--slot4-accent)] bg-[var(--slot4-accent-soft)]' : 'border-[var(--editable-border)] bg-[var(--slot4-panel-bg)] hover:border-[var(--slot4-accent)]'}`}
+                    >
+                      <span className={`editable-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${active ? 'border-[var(--slot4-accent)] bg-[var(--slot4-accent)] text-[var(--slot4-on-accent)]' : 'border-[var(--editable-border-strong)] text-[var(--slot4-accent)]'}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="editable-display block text-[16px] leading-none text-white">
+                          {displayLabel[item.key] || item.label}
+                        </span>
+                        <span className="editable-mono mt-2 block text-[10px] uppercase tracking-[0.22em] text-[var(--slot4-muted-text)]">
+                          {item.description}
+                        </span>
+                      </span>
+                      <ArrowUpRight className={`h-4 w-4 transition ${active ? 'text-[var(--slot4-accent)]' : 'text-[var(--slot4-muted-text)] group-hover:text-[var(--slot4-accent)]'}`} />
                     </button>
                   )
                 })}
               </div>
             </aside>
 
-            <form onSubmit={submit} className="rounded-[2.2rem] border border-[var(--editable-border)] bg-[var(--editable-page-bg,#fff7ee)] p-5 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <form onSubmit={submit} className="rounded-[15px] border border-[var(--editable-border)] bg-[var(--slot4-panel-bg)] p-8 sm:p-10">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--editable-border)] pb-6">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.22em] opacity-50">Create {activeTask?.label || 'post'}</p>
-                  <h2 className="mt-1 text-3xl font-black tracking-[-0.06em]">{pagesContent.create.formTitle}</h2>
+                  <span className="editable-mono text-[10px] uppercase tracking-[0.28em] text-[var(--slot4-muted-text)]">
+                    New {displayLabel[activeTask?.key || ''] || activeTask?.label} entry
+                  </span>
+                  <h2 className="editable-display mt-3 text-[28px] leading-[1.02]">{pagesContent.create.formTitle}</h2>
                 </div>
-                <span className="rounded-full bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.16em]">{session.name}</span>
+                <span className="editable-mono inline-flex items-center gap-2 rounded-full bg-[var(--slot4-accent-soft)] px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-[var(--slot4-accent)]">
+                  <PlusCircle className="h-3.5 w-3.5" /> {session.name}
+                </span>
               </div>
 
-              <div className="mt-6 grid gap-4">
-                <input className={fieldClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Post title" required />
+              <div className="mt-8 grid gap-4">
+                <input className={fieldClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Entry title" required />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <input className={fieldClass} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Category" />
-                  <input className={fieldClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="Website or source URL" />
+                  <input className={fieldClass} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" />
+                  <input className={fieldClass} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Website or source URL" />
                 </div>
-                <input className={fieldClass} value={image} onChange={(event) => setImage(event.target.value)} placeholder="Featured image URL" />
-                <textarea className={`${fieldClass} min-h-24`} value={summary} onChange={(event) => setSummary(event.target.value)} placeholder="Short summary" required />
-                <textarea className={`${fieldClass} min-h-48`} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Main content, details, notes, or description" required />
+                <input className={fieldClass} value={image} onChange={(e) => setImage(e.target.value)} placeholder="Featured image URL" />
+                <textarea className={`${fieldClass} min-h-28`} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Short summary" required />
+                <textarea className={`${fieldClass} min-h-52`} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Main body — details, notes, description" required />
               </div>
 
               {created ? (
-                <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-                  <p className="flex items-center gap-2 text-sm font-black"><CheckCircle2 className="h-5 w-5" /> {pagesContent.create.successTitle}</p>
-                  <p className="mt-1 text-sm font-semibold opacity-80">{created.title}</p>
+                <div className="mt-6 flex items-start gap-3 rounded-[10px] border border-[var(--slot4-accent)]/50 bg-[var(--slot4-accent-soft)] p-5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 text-[var(--slot4-accent)]" />
+                  <div>
+                    <p className="editable-mono text-[11px] uppercase tracking-[0.22em] text-[var(--slot4-accent)]">{pagesContent.create.successTitle}</p>
+                    <p className="mt-2 text-[14px] text-white">{created.title}</p>
+                  </div>
                 </div>
               ) : null}
 
-              <button type="submit" className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--editable-page-text,#2f1d16)] px-6 text-sm font-black uppercase tracking-[0.18em] text-[var(--editable-page-bg,#fff7ee)] transition hover:-translate-y-0.5">
+              <button type="submit" className="mt-8 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--slot4-accent)] px-6 text-[13px] font-semibold uppercase tracking-[0.18em] text-[var(--slot4-on-accent)] transition hover:bg-white">
                 <Send className="h-4 w-4" /> {pagesContent.create.submitLabel}
               </button>
             </form>
@@ -165,3 +220,5 @@ export default function CreatePage() {
     </EditableSiteShell>
   )
 }
+
+void Sparkles
